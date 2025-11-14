@@ -1,0 +1,151 @@
+<div class="container">
+    <div class="user-profile">
+        <img src="{{user.avatar}}" alt="Avatar" class="avatar">
+        <div class="user-info">
+            <h2>{{user.username}}</h2>
+            <a href="/feed" class="custom-btn">Trang Chủ</a>
+            <a href="/users/profile" class="custom-btn">Profile</a>
+            <a href="/message/form" class="custom-btn">Message</a>
+            <form action="/users/logout" method="POST">
+                <button type="submit" class="logout-btn">Đăng xuất</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="notification" style="padding: 10px; color: green;"></div>
+
+    <div class="chat-messages">
+        {{#each messages}}
+        <div class="chat-bubble {{#ifCond this.senderId ../user.id}}self{{else}}other{{/ifCond}}">
+            {{#if (eq this.type "image")}}
+            <img src="{{this.text}}" alt="image" width="250">
+            {{else if (eq this.type "video")}}
+            <video src="{{this.text}}" controls width="250"></video>
+            {{else if (eq this.type "file")}}
+            <a href="{{this.text}}" target="_blank">📎 Xem tệp đính kèm</a>
+            {{else}}
+            <p class="text">{{this.text}}</p>
+            {{/if}}
+
+            <span class="time">{{formatDateTime this.createdAt}}</span>
+        </div>
+        {{/each}}
+    </div>
+
+    <div class="chat-input">
+        <label for="mediaUpload" class="upload-btn">📷</label>
+        <input type="file" id="mediaUpload" accept="image/*,video/*" multiple style="display:none;">
+        <label for="fileUpload" class="upload-btn">📎</label>
+        <input type="file" id="fileUpload" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,.txt" multiple
+            style="display:none;">
+        <input type="text" id="messageInput" placeholder="Nhập tin nhắn...">
+        <button id="sendBtn">➤</button>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const socket = io();
+        const conversationId = "{{conversationId}}";
+        const currentUserId = "{{user.id}}";
+
+        const msgBox = document.querySelector('.chat-messages');
+        const input = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const mediaUpload = document.getElementById('mediaUpload');
+        const fileUpload = document.getElementById('fileUpload');
+        const notification = document.getElementById('notification');
+
+        // --- JOIN ROOM ---
+        socket.emit('joinRoom', conversationId);
+        socket.on('joinedRoom', msg => showNotification(msg));
+
+        // --- HỖ TRỢ HIỂN THỊ TIN NHẮN ---
+        function appendMessage(msg) {
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${msg.senderId === currentUserId ? 'self' : 'other'}`;
+            switch (msg.type) {
+                case 'image': bubble.innerHTML = `<img src="${msg.text}" width="250">`; break;
+                case 'video': bubble.innerHTML = `<video src="${msg.text}" controls width="250"></video>`; break;
+                case 'file': bubble.innerHTML = `<a href="${msg.text}" target="_blank">📎 Xem tệp</a>`; break;
+                default: bubble.innerHTML = `<p class="text">${escapeHtml(msg.text)}</p>`;
+            }
+            const time = document.createElement('span');
+            time.classList.add('time');
+            time.textContent = new Date(msg.createdAt).toLocaleTimeString();
+            bubble.appendChild(time);
+
+            msgBox.appendChild(bubble);
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        const escapeHtml = text => {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        };
+
+        // --- GỬI TIN NHẮN TEXT ---
+        function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            const msgData = {
+                conversationId,
+                senderId: currentUserId,
+                text,
+                type: 'text',
+                createdAt: new Date()
+            };
+            socket.emit('sendMessage', msgData); // gửi server
+            input.value = '';
+            input.focus();
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keydown', e => e.key === 'Enter' && (e.preventDefault(), sendMessage()));
+
+        // --- GỬI FILE / MEDIA ---
+        async function uploadFiles(files) {
+            const formData = new FormData();
+            [...files].forEach(f => formData.append('files', f));
+            try {
+                const res = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!data.success) return showNotification('Tải tệp thất bại!', 'red');
+
+                data.files.forEach(file => {
+                    const msgData = {
+                        conversationId,
+                        senderId: currentUserId,
+                        text: file.url,
+                        type: file.type,
+                        createdAt: new Date()
+                    };
+                    socket.emit('sendMessage', msgData);
+                });
+            } catch (err) {
+                console.error(err);
+                showNotification('Lỗi khi tải tệp!', 'red');
+            }
+        }
+
+        [mediaUpload, fileUpload].forEach(el =>
+            el.addEventListener('change', e => {
+                if (e.target.files.length) uploadFiles(e.target.files);
+                e.target.value = '';
+            })
+        );
+
+        // --- NHẬN TIN NHẮN REALTIME ---
+        socket.on('receiveMessage', msg => appendMessage(msg));
+
+        // --- NOTIFICATION ---
+        function showNotification(msg, color = 'green') {
+            notification.textContent = msg;
+            notification.style.color = color;
+            setTimeout(() => notification.textContent = '', 3000);
+        }
+    });
+</script>

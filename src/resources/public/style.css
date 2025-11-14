@@ -1,0 +1,873 @@
+/* Reset cơ bản */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f9f9f9;
+    margin: 0;
+    padding: 0;
+}
+
+/* Container chung */
+/* Container chung có cuộn */
+.container {
+    width: 100%;
+    max-width: 700px;
+    /* Giữ đúng kích thước ban đầu */
+    margin: 40px auto;
+    padding: 20px 25px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+
+    max-height: 90vh;
+    /* Giới hạn chiều cao bằng 90% màn hình */
+    overflow-y: auto;
+    /* Cho phép cuộn dọc */
+    scrollbar-width: thin;
+    /* Thanh cuộn nhỏ gọn (Firefox) */
+}
+
+/* Tùy chọn: làm thanh cuộn đẹp hơn cho Chrome */
+.container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.container::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+}
+
+.container::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+
+/* Form chung */
+.auth-login,
+.auth-register {
+    margin-top: 25px;
+}
+
+.auth-login h2,
+.auth-register h2 {
+    margin-bottom: 15px;
+    color: #007bff;
+    text-align: center;
+}
+
+.auth-login form,
+.auth-register form {
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-login input,
+.auth-register input {
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.auth-login button,
+.auth-register button {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: #007bff;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.auth-login button:hover,
+.auth-register button:hover {
+    background-color: #0056b3;
+}
+
+/* Nút bắt đầu chat (nếu dùng) */
+.start-chat {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.start-chat button {
+    padding: 12px 25px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.start-chat button:hover {
+    background-color: #1e7e34;
+}
+
+/* Responsive nhỏ hơn 600px */
+@media (max-width: 600px) {
+    .container {
+        margin: 20px 15px;
+        padding: 15px 20px;
+    }
+
+    .auth-login input,
+    .auth-register input {
+        font-size: 13px;
+        padding: 8px;
+    }
+
+    .auth-login button,
+    .auth-register button,
+    .start-chat button {
+        font-size: 14px;
+        padding: 10px;
+    }
+}
+
+
+/* style css cho message
+ */
+
+.chat-header {
+    padding: 10px;
+    background-color: #0084ff;
+    color: #fff;
+    display: flex;
+    align-items: center;
+}
+
+.chat-header input {
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 20px;
+    outline: none;
+    font-size: 14px;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.chat-header input::placeholder {
+    color: #d1e3ff;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 40px;
+}
+
+.message {
+    max-width: 70%;
+    padding: 8px 12px;
+    border-radius: 18px;
+    line-height: 1.4;
+    position: relative;
+}
+
+/* Tin nhắn của người trả lời (bên trái) */
+.message.received {
+    background-color: #e9ecef;
+    align-self: flex-start;
+}
+
+/* Tin nhắn của bạn (bên phải) */
+.message.sent {
+    background-color: #0084ff;
+    color: #fff;
+    align-self: flex-end;
+}
+
+.message .time {
+    font-size: 0.7em;
+    margin-top: 5px;
+    display: block;
+}
+
+.chat-input {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    background-color: #fff;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    outline: none;
+    font-size: 14px;
+    margin-right: 10px;
+}
+
+.chat-input button {
+    background-color: #0084ff;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+}
+
+.chat-input button:hover {
+    background-color: #0066cc;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* đẩy nút đăng xuất sang phải */
+    background-color: #f5f5f5;
+    padding: 10px 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.user-profile .avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.user-info h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.logout-btn {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 6px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-left: 10px;
+    transition: background-color 0.3s;
+}
+
+.logout-btn:hover {
+    background-color: #c0392b;
+}
+
+.custom-btn {
+    background-color: #3498db;
+    /* Màu mới: xanh dương */
+    color: white;
+    border: none;
+    padding: 6px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-left: 10px;
+    transition: background-color 0.3s;
+}
+
+.custom-btn:hover {
+    background-color: #2980b9;
+    /* Màu hover đậm hơn */
+}
+
+.chat-header {
+    position: relative;
+}
+
+.search-result {
+    position: absolute;
+    top: 45px;
+    left: 0;
+    right: 0;
+    border-radius: 8px;
+    padding: 8px;
+    z-index: 10;
+}
+
+.friend-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar-small {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+}
+
+.friend-name {
+    flex: 1;
+    font-weight: 600;
+    color: #333;
+}
+
+.add-btn {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background-color: #2980b9;
+}
+
+.not-found {
+    color: #999;
+    font-style: italic;
+    margin: 0;
+}
+
+.friend-list {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* khoảng cách giữa các friend-card */
+}
+
+.friend-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #f3f4f6;
+    border-radius: 10px;
+    padding: 10px 15px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: background 0.2s ease;
+}
+
+.friend-card:hover {
+    background-color: #e5e7eb;
+}
+
+.avatar-small {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.friend-info {
+    flex: 1;
+    margin-left: 12px;
+    display: flex;
+    flex-direction: column;
+}
+
+.friend-name {
+    font-weight: bold;
+    color: #333;
+}
+
+.friend-phone {
+    font-size: 0.9em;
+    color: #666;
+}
+
+.add-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.add-btn:hover {
+    background-color: #0056b3;
+}
+
+/* --- Cách dòng và làm rõ tin nhắn --- */
+.chat-messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 15px;
+    gap: 10px;
+    overflow-y: auto;
+    /* bật cuộn */
+    background-color: #f9fafb;
+    scroll-behavior: smooth;
+    /* cuộn mượt */
+}
+
+/* Bong bóng chat */
+.chat-bubble {
+    position: relative;
+    max-width: 70%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Tin nhắn của bản thân */
+.chat-bubble.self {
+    background-color: #dcf8c6;
+    margin-left: auto;
+    text-align: left;
+}
+
+/* Tin nhắn của người khác */
+.chat-bubble {
+    position: relative;
+    max-width: 70%;
+    padding: 10px 14px 20px 14px;
+    /* Thêm padding-bottom */
+    border-radius: 18px;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.chat-bubble .time {
+    font-size: 0.7em;
+    color: #666;
+    position: absolute;
+    bottom: 5px;
+    left: 10px;
+}
+
+/* Nút upload ảnh/video/file */
+.upload-btn {
+    font-size: 20px;
+    margin-right: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #f1f1f1;
+    transition: background-color 0.2s;
+}
+
+.upload-btn:hover {
+    background-color: #ddd;
+}
+
+#lightboxOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+#lightboxOverlay img {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 8px;
+}
+
+#lightboxClose {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 36px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* ====== FORM ĐĂNG BÀI ====== */
+.post-form {
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    padding: 15px 20px;
+    margin: 20px auto;
+    width: 660px;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+}
+
+.post-user {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.post-user .avatar-small {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.post-user .username {
+    font-weight: bold;
+    color: #333;
+}
+
+.post-form textarea {
+    width: 100%;
+    min-height: 80px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    resize: none;
+    outline: none;
+    font-size: 15px;
+    margin-bottom: 10px;
+    background-color: #f9fafb;
+}
+
+.post-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.post-btn {
+    background-color: #0084ff;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.post-btn:hover {
+    background-color: #0066cc;
+}
+
+.image-preview {
+    margin-top: 10px;
+}
+
+.preview-img {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+/* ====== DANH SÁCH BÀI VIẾT ====== */
+.posts-container {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.post {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 15px 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.post-header .avatar-small {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.post-text {
+    margin: 10px 0;
+    font-size: 15px;
+    color: #333;
+}
+
+.post-image {
+    max-width: 100%;
+    /* không vượt quá chiều rộng container */
+    max-height: 500px;
+    /* giới hạn chiều cao nếu quá cao */
+    width: auto;
+    /* giữ tỉ lệ */
+    height: auto;
+    /* giữ tỉ lệ */
+    display: block;
+    /* để margin auto có hiệu lực */
+    margin: 10px auto;
+    /* căn giữa ảnh ngang */
+    border-radius: 8px;
+    object-fit: contain;
+    /* ảnh không bị méo, co vừa container */
+}
+
+
+.image-preview {
+    margin-top: 10px;
+    max-height: 400px;
+    /* 👈 chiều cao tối đa vùng ảnh */
+    overflow-y: auto;
+    /* Cho phép cuộn dọc */
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 5px;
+    background-color: #fafafa;
+}
+
+.preview-img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.profile-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.profile-row label {
+    width: 120px;
+    font-weight: bold;
+}
+
+.profile-row input[type="text"],
+.profile-row input[type="tel"],
+.profile-row input[type="password"] {
+    flex: 1;
+    padding: 6px 10px;
+    font-size: 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ccc;
+}
+
+.btn {
+    padding: 6px 15px;
+    border-radius: 15px;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.3s;
+    text-decoration: none;
+    color: white;
+}
+
+.btn-upload {
+    background-color: #f39c12;
+}
+
+.btn-upload:hover {
+    background-color: #d68910;
+}
+
+.btn-edit {
+    background-color: #3498db;
+}
+
+.btn-edit:hover {
+    background-color: #2980b9;
+}
+
+.btn-logout {
+    background-color: #e74c3c;
+}
+
+.btn-logout:hover {
+    background-color: #c0392b;
+}
+
+.password-row input {
+    max-width: 150px;
+}
+
+
+
+/* css của feed.hbs */
+.avatar-small {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.post {
+    border: 1px solid #ddd;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.post-image {
+    max-width: 100%;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+.comment {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.comment-username {
+    font-weight: bold;
+    margin-right: 5px;
+    color: #1a73e8;
+}
+
+.comment-text {
+    margin: 0;
+    word-wrap: break-word;
+}
+
+.add-comment-form {
+    display: flex;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.comment-input {
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.comment-input:focus {
+    outline: none;
+    border-color: #1a73e8;
+}
+
+.comment-toggle-btn,
+.post-btn {
+    border: none;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.comment-toggle-btn:hover,
+.post-btn:hover {
+    background: #e4e6eb;
+}
+
+.avatar-small {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.post {
+    border: 1px solid #ddd;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.post-image {
+    max-width: 100%;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+.comment {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.comment-username {
+    font-weight: bold;
+    margin-right: 5px;
+    color: #1a73e8;
+}
+
+.comment-text {
+    margin: 0;
+    word-wrap: break-word;
+}
+
+.add-comment-form {
+    display: flex;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.comment-input {
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.comment-input:focus {
+    outline: none;
+    border-color: #1a73e8;
+}
+
+.comment-toggle-btn,
+.post-btn {
+    border: none;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.comment-toggle-btn:hover,
+.post-btn:hover {
+    background: #e4e6eb;
+}

@@ -1,0 +1,227 @@
+<div class="container">
+    <!-- Hồ sơ người dùng -->
+    <div class="user-profile">
+        <img src="{{user.avatar}}" alt="Avatar" class="avatar">
+        <div class="user-info">
+            <h2>{{user.username}}</h2>
+            <a href="/feed" class="custom-btn">Trang Chủ</a>
+            <a href="/users/profile" class="custom-btn">Profile</a>
+            <a href="/message/form" class="custom-btn">Message</a>
+            <form action="/users/logout" method="POST">
+                <button type="submit" class="logout-btn">Đăng xuất</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Form đăng bài -->
+    <form class="post-form" id="postForm" enctype="multipart/form-data">
+        <div class="post-user">
+            <img src="{{user.avatar}}" alt="Avatar" class="avatar avatar-small">
+            <span class="username">{{user.username}}</span>
+        </div>
+
+        <textarea name="content" placeholder="Bạn đang nghĩ gì thế?" required></textarea>
+
+        <div id="imagePreview" class="image-preview"></div>
+
+        <div class="post-actions">
+            <label for="feedImage" class="upload-btn">📷</label>
+            <input type="file" id="feedImage" name="feedImage" accept="image/*" hidden>
+            <button type="submit" class="post-btn">Đăng</button>
+        </div>
+    </form>
+
+    <!-- Danh sách bài viết -->
+    <div id="postsContainer" class="posts-container">
+        {{#each feeds}}
+        <div class="post" data-feed-id="{{this._id}}">
+            <div class="post-header">
+                <img src="{{this.user.avatar}}" class="avatar avatar-small">
+                <span class="username">{{this.user.username}}</span>
+
+                {{#if this.isOwner}}
+                <button class="delete-post-btn">🗑️</button>
+                {{/if}}
+            </div>
+
+            <p class="post-text">{{this.content}}</p>
+
+            {{#if this.imageUrl}}
+            <img src="{{this.imageUrl}}" class="post-image">
+            {{/if}}
+
+            <button class="comment-toggle-btn">Bình luận</button>
+
+            <div class="comments-section" style="display: none; margin-top: 10px;">
+                <div class="comments-list">
+                    {{#each this.comments}}
+                    <div class="comment">
+                        <img src="{{this.user.avatar}}" class="avatar avatar-small">
+                        <span class="comment-username">{{this.user.username}}</span>
+                        <p class="comment-text">{{this.content}}</p>
+                    </div>
+                    {{/each}}
+                </div>
+                <form class="add-comment-form" data-feed-id="{{this._id}}">
+                    <input type="text" class="comment-input" placeholder="Viết bình luận..." required>
+                    <button type="submit">Gửi</button>
+                </form>
+            </div>
+        </div>
+        {{/each}}
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const postForm = document.getElementById('postForm');
+        const imageInput = document.getElementById('feedImage');
+        const imagePreview = document.getElementById('imagePreview');
+        const postsContainer = document.getElementById('postsContainer');
+
+        // === Render helpers ===
+        function renderPost(post) {
+            return `
+    <div class="post" data-feed-id="${post._id}">
+        <div class="post-header">
+            <img src="${post.user.avatar}" class="avatar avatar-small">
+            <span class="username">${escapeHtml(post.user.username)}</span>
+            ${post.isOwner ? `<button class="delete-post-btn">🗑️</button>` : ''}
+        </div>
+        <p class="post-text">${escapeHtml(post.content)}</p>
+        ${post.imageUrl ? `<img src="${post.imageUrl}" class="post-image">` : ''}
+        <button class="comment-toggle-btn">Bình luận</button>
+        <div class="comments-section" style="display:none; margin-top:10px;">
+            <div class="comments-list"></div>
+            <form class="add-comment-form" data-feed-id="${post._id}">
+                <input type="text" class="comment-input" placeholder="Viết bình luận..." required>
+                <button type="submit">Gửi</button>
+            </form>
+        </div>
+    </div>`;
+        }
+
+
+        function renderComment(c) {
+            return `
+        <div class="comment">
+            <img src="${c.user.avatar}" class="avatar avatar-small">
+            <span class="comment-username">${escapeHtml(c.user.username)}</span>
+            <p class="comment-text">${escapeHtml(c.content)}</p>
+        </div>`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // === Preview ảnh ===
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            imagePreview.innerHTML = file
+                ? `<img src="${URL.createObjectURL(file)}" class="preview-img" style="max-width:100%; border-radius:8px; margin-top:8px;">`
+                : '';
+        });
+
+        // === Submit bài viết ===
+        postForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(postForm);
+            try {
+                const res = await fetch('/feed/create', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!data.success) return alert('Đăng bài thất bại!');
+                postForm.reset();
+                imagePreview.innerHTML = '';
+                if (data.feed) postsContainer.insertAdjacentHTML('afterbegin', renderPost(data.feed));
+            } catch (err) {
+                console.error(err);
+                alert('Lỗi kết nối!');
+            }
+        });
+
+        // === Event delegation (toggle & comment) ===
+        postsContainer.addEventListener('click', async (e) => {
+            const toggleBtn = e.target.closest('.comment-toggle-btn');
+            if (toggleBtn) {
+                const section = toggleBtn.nextElementSibling;
+                section.style.display = section.style.display === 'none' ? 'block' : 'none';
+                return;
+            }
+            // -------- Add comment --------
+            const commentBtn = e.target.closest('.add-comment-form button');
+            if (commentBtn) {
+                e.preventDefault();
+                const form = commentBtn.closest('.add-comment-form');
+                const feedId = form.dataset.feedId;
+                const input = form.querySelector('.comment-input');
+                const content = input.value.trim();
+                if (!content) return;
+
+                try {
+                    const res = await fetch('/feed/createComment', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ feedId, content })
+                    });
+                    const data = await res.json();
+                    const commentsList = form.previousElementSibling;
+                    commentsList.innerHTML = data.comments.map(renderComment).join('');
+                    input.value = '';
+                    form.closest('.comments-section').style.display = 'block';
+
+                } catch (err) {
+                    console.error(err);
+                    alert('Gửi bình luận thất bại!');
+                }
+                return;
+            }
+            // -------- Delete post --------
+            const deleteBtn = e.target.closest('.delete-post-btn');
+            if (deleteBtn) {
+                const postElement = deleteBtn.closest('.post');
+                const feedId = postElement.dataset.feedId;
+
+                if (!confirm('Bạn có chắc muốn xoá bài viết này không?')) return;
+
+                try {
+                    const res = await fetch(`/feed/delete/${feedId}`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                    });
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        postElement.remove();
+                        console.log('🗑️', data.message);
+                    } else {
+                        alert(data.message || 'Không thể xoá bài viết');
+                    }
+                } catch (err) {
+                    console.error('Lỗi xoá bài:', err);
+                    alert('Đã xảy ra lỗi khi xoá bài viết');
+                }
+            }
+
+        });
+
+        // === Socket.IO ===
+        const socket = io();
+
+        socket.on('newFeed', (feed) => {
+            postsContainer.insertAdjacentHTML('afterbegin', renderPost(feed));
+        });
+
+        socket.on('newComment', (data) => {
+            const { feedId, comments } = data;
+            const section = document.querySelector(`.add-comment-form[data-feed-id="${feedId}"]`);
+            if (section) {
+                const commentsList = section.previousElementSibling;
+                commentsList.innerHTML = comments.map(renderComment).join('');
+            }
+        });
+    });
+</script>

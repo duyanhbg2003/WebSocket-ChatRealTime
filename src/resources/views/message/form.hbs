@@ -1,0 +1,103 @@
+<div class="container">
+    <div class="user-profile">
+        <img src="{{user.avatar}}" alt="Avatar" class="avatar">
+        <div class="user-info">
+            <h2>{{user.username}}</h2>
+            <a href="/feed" class="custom-btn">Trang Chủ</a>
+            <a href="/users/profile" class="custom-btn">Profile</a>
+            <a href="/message/form" class="custom-btn">Message</a>
+            <form action="/users/logout" method="POST">
+                <button type="submit" class="logout-btn">Đăng xuất</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="chat-header">
+        <input type="text" id="searchPhone" placeholder="Nhập số điện thoại để tìm bạn...">
+        <div id="searchResult" class="search-result"></div>
+    </div>
+
+    <div class="friend-list" id="friendList">
+        {{#each friends}}
+        <div class="friend-card" data-id="{{_id}}">
+            <img src="{{#if avatar}}{{avatar}}{{else}}/images/default.jpg{{/if}}" alt="Avatar" class="avatar-small">
+            <div class="friend-info">
+                <span class="friend-name">{{username}}</span>
+                <span class="friend-lastmsg">{{lastMessage}}</span>
+            </div>
+            <button class="add-btn" data-id="{{_id}}">Nhắn tin</button>
+        </div>
+        {{/each}}
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const socket = io();
+        const friendList = document.getElementById('friendList');
+        const searchInput = document.getElementById('searchPhone');
+        const searchResult = document.getElementById('searchResult');
+
+        // === Hàm render thẻ bạn bè ===
+        function renderFriendCard(user) {
+            const lastMsg = user.lastMessage
+                ? (user.lastMessage.length > 30 ? user.lastMessage.slice(0, 30) + '...' : user.lastMessage)
+                : '';
+            return `
+            <div class="friend-card" data-id="${user._id}">
+                <img src="${user.avatar || '/images/default.jpg'}" alt="Avatar" class="avatar-small">
+                <div class="friend-info">
+                    <span class="friend-name">${user.username}</span>
+                    <span class="friend-lastmsg">${lastMsg}</span>
+                </div>
+                <button class="add-btn" data-id="${user._id}">Nhắn tin</button>
+            </div>
+        `;
+        }
+
+        // === TÌM KIẾM USER THEO SỐ ĐIỆN THOẠI ===
+        let searchTimeout;
+        searchInput.addEventListener('input', () => {
+            const phone = searchInput.value.trim();
+
+            clearTimeout(searchTimeout);
+            if (phone.length < 9) return (searchResult.innerHTML = '');
+
+            // Thêm debounce tránh gọi API liên tục
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`/users/search?phone=${encodeURIComponent(phone)}`);
+                    const data = await res.json();
+
+                    searchResult.innerHTML = data.found
+                        ? renderFriendCard(data)
+                        : `<p class="not-found">Không tìm thấy người dùng</p>`;
+                } catch (err) {
+                    console.error('Lỗi tìm kiếm:', err);
+                }
+            }, 400);
+        });
+
+        // === NHẤN "NHẮN TIN" (dùng event delegation) ===
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.add-btn');
+            if (btn) {
+                const id = btn.dataset.id;
+                if (id) window.location.href = `/message/chat/${id}`;
+            }
+        });
+
+        // === CẬP NHẬT DANH SÁCH BẠN BÈ REALTIME ===
+        socket.on('updateFriendList', (friend) => {
+            const cardSelector = `.friend-card[data-id="${friend._id}"]`;
+            const existing = friendList.querySelector(cardSelector);
+            const cardHTML = renderFriendCard(friend);
+
+            if (existing) {
+                existing.remove(); // Xóa bản cũ
+            }
+            friendList.insertAdjacentHTML('afterbegin', cardHTML);
+        });
+    });
+</script>

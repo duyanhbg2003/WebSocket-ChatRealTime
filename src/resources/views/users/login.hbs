@@ -1,0 +1,13 @@
+<div class="container">
+
+    <section class="auth-login">
+        <h2>Đăng nhập</h2>
+        <form action="/users/login" method="POST">
+            <input type="tel" name="phone" placeholder="Số điện thoại" required pattern="[0-9]{9,12}">
+            <input type="password" name="password" placeholder="Mật khẩu" required>
+            <button type="submit">Đăng Nhập</button>
+        </form>
+        <p class="auth-switch">Chưa có tài khoản? <a href="/users/register">Đăng ký</a></p>
+    </section>
+
+</div>

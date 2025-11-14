@@ -1,0 +1,86 @@
+{{!-- thông báo cập nhật hồ sơ thành công --}}
+{{#if message}}
+<div id="toast" class="toast-success">
+    {{message}}
+</div>
+{{/if}}
+
+<style>
+    .toast-success {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: #4CAF50;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 6px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        z-index: 9999;
+        animation: fadeOut 3s forwards 2s;
+        /* tự mờ sau 2s, kéo dài 3s */
+    }
+
+    @keyframes fadeOut {
+        to {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+    }
+</style>
+
+<script>
+    setTimeout(() => {
+        const toast = document.getElementById('toast');
+        if (toast) toast.style.display = 'none';
+    }, 4000);
+</script>
+{{!-- thông báo cập nhật hồ sơ thành công --}}
+
+<div class="container">
+    <div class="user-profile">
+        <img src="{{user.avatar}}" alt="Avatar" class="avatar">
+        <div class="user-info">
+            <h2>{{user.username}}</h2>
+            <a href="/feed" class="custom-btn">Trang Chủ</a>
+            <a href="/users/profile" class="custom-btn">Profile</a>
+            <a href="/message/form" class="custom-btn">Message</a>
+            <form action="/users/logout" method="POST">
+                <button type="submit" class="logout-btn">Đăng xuất</button>
+            </form>
+        </div>
+    </div>
+    <h2>Trang Profile</h2>
+
+    <!-- Avatar -->
+    <form action="/users/update/{{user._id}}" method="POST" enctype="multipart/form-data">
+        <!-- Avatar -->
+        <div class="profile-row">
+            <label>Avatar:</label>
+            <img src="{{user.avatar}}" class="avatar">
+
+            <input type="file" name="avatar">
+        </div>
+
+        <!-- Username -->
+        <div class="profile-row">
+            <label>Tên:</label>
+            <input type="text" name="username" value="{{user.username}}">
+        </div>
+
+        <!-- Phone -->
+        <div class="profile-row">
+            <label>Số điện thoại:</label>
+            <input type="tel" name="phone" value="{{user.phone}}">
+        </div>
+
+        <!-- Password -->
+        <div class="profile-row">
+            <label>Mật khẩu:</label>
+            <input type="password" name="currentPassword" placeholder="Mật khẩu hiện tại">
+            <input type="password" name="newPassword" placeholder="Mật khẩu mới">
+        </div>
+
+        <button type="submit" class="btn btn-edit">Cập nhật</button>
+    </form>
+
+</div>
